@@ -1,15 +1,15 @@
 """Run a bounded Windows desktop activity demo."""
 import ctypes
 from ctypes import wintypes
-import os
 from pathlib import Path
 import random
 import sys
 import time
 import tkinter as tk
 from tkinter import ttk
-from urllib.parse import quote
 import webbrowser
+
+from windows_apps import open_code, open_teams
 
 
 BROWSER_DEMO = Path(__file__).resolve().with_name("browser_demo.html")
@@ -78,10 +78,9 @@ class Demo:
                 raise OSError("default browser could not be launched")
 
         for name, launch in (
-            ("Teams", lambda: os.startfile("msteams:")),
+            ("Teams", open_teams),
             ("Browser", open_browser),
-            ("VS Code", lambda: os.startfile("vscode://file/" + quote(
-                BROWSER_DEMO.with_name("README.md").as_posix(), safe="/:"))),
+            ("VS Code", lambda: open_code(BROWSER_DEMO.with_name("README.md"))),
         ):
             try:
                 launch()
@@ -172,7 +171,7 @@ class Demo:
             self.record("Moved the cursor")
 
 
-def main():
+def practice_main():
     if sys.platform != "win32":
         sys.exit("ApneAap requires Windows 10 or 11.")
     user32 = ctypes.WinDLL("user32", use_last_error=True)
@@ -189,4 +188,9 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    if sys.argv[1:] == ["--practice"]:
+        practice_main()
+    else:
+        from app_cycle import main
+
+        main()

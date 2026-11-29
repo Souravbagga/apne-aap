@@ -2,12 +2,12 @@
 import argparse
 import ctypes
 from ctypes import wintypes
-import os
 from pathlib import Path
 import sys
 import time
-from urllib.parse import quote
 import webbrowser
+
+from windows_apps import open_code, open_teams
 
 
 PROJECT = Path(__file__).resolve().parent
@@ -29,6 +29,7 @@ class Run:
         self.desktop = desktop
         self.keyboard = keyboard
         self.psutil = psutil
+        self.teams_launch_mode = None
         self.user32 = ctypes.WinDLL("user32", use_last_error=True)
         self.user32.GetForegroundWindow.restype = wintypes.HWND
 
@@ -59,14 +60,20 @@ class Run:
                 return window
         return None
 
-    def open_window(self, label, executables, title_part, launch):
+    def open_window(self, label, executables, title_part, launch, fallback=None):
+        def locate():
+            window = self.find_window(executables, title_part)
+            if window is None and fallback:
+                window = self.find_window(*fallback)
+            return window
+
         self.check()
-        window = self.find_window(executables, title_part)
+        window = locate()
         if window is None:
             launch()
             for _ in range(20):
                 self.wait(0.5)
-                window = self.find_window(executables, title_part)
+                window = locate()
                 if window is not None:
                     break
         if window is None:
@@ -90,8 +97,16 @@ class Run:
         return True
 
     def teams(self, chat, dwell):
-        window = self.open_window("Teams", TEAMS, "Teams",
-                                  lambda: os.startfile("msteams:"))
+        def launch():
+            if self.teams_launch_mode is None:
+                self.teams_launch_mode = open_teams()
+                print(f"Teams: opened the {self.teams_launch_mode} app.", flush=True)
+
+        window = self.open_window("Teams", TEAMS, "Teams", launch,
+                                  fallback=(BROWSERS, "Microsoft Teams"))
+        if window is None and self.teams_launch_mode == "web":
+            print("Teams: finish signing in to the Teams tab and leave it visible "
+                  "so ApneAap can find the window on the next cycle.", flush=True)
         if window is None:
             return
         if chat:
@@ -128,9 +143,9 @@ class Run:
             self.wait(3)
 
     def vscode(self):
-        path = quote((PROJECT / "apne_aap.py").as_posix(), safe="/:")
-        window = self.open_window("VS Code", EDITORS, "apne_aap.py",
-                                  lambda: os.startfile(f"vscode://file/{path}"))
+        path = PROJECT / "app_cycle.py"
+        window = self.open_window("VS Code", EDITORS, path.name,
+                                  lambda: open_code(path))
         if window is None:
             return
         for line in (25, 65, 110):
