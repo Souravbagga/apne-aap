@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ApneAap Browser Demo</title>
+  <style>
+    body { font: 1.1rem system-ui, sans-serif; max-width: 42rem; margin: 3rem auto; padding: 0 1.25rem; }
+    button { font: inherit; padding: .5rem 1rem; }
+    section { min-height: 70vh; display: grid; align-content: center; }
+  </style>
+</head>
+<body>
+  <h1>ApneAap Browser Demo</h1>
+  <p>Run a one-step browser scenario on this sample page.</p>
+  <button id="run" type="button">Run browser demo</button>
+  <section id="target">
+    <h2>Sample section</h2>
+    <p><button id="select" type="button">Select sample item</button></p>
+    <p id="result" role="status">Ready</p>
+  </section>
+  <script>
+    const target = document.querySelector("#target");
+    const select = document.querySelector("#select");
+    select.addEventListener("click", () => {
+      document.querySelector("#result").textContent = "Sample item selected.";
+    });
+    document.querySelector("#run").addEventListener("click", () => {
+      target.scrollIntoView({ behavior: "instant" });
+      select.focus({ preventScroll: true });
+      select.click();
+    });
+  </script>
+</body>
+</html>
