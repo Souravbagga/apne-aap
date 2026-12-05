@@ -2,39 +2,67 @@
 
 *Ek baar chalao, phir apne aap.*
 
-ApneAap cycles through Teams, a local page in your default browser, and a
-project file in VS Code on Windows 10 or 11.
+Mouse Mover + Alt-Tab
+A lightweight Windows Python utility that automatically moves the mouse along smooth, curved paths and optionally switches between open applications using Alt+Tab. Useful for desktop automation demonstrations and UI testing.
+Features
+- Smooth, randomized mouse movement.
+- Random intervals between actions (3–10 seconds by default).
+- Optional automatic Alt+Tab switching (1–5 Tab presses by default).
+- Pause and resume using the mouse wheel.
+- Configurable delays, screen margins and startup delay.
+- Timestamped console logs.
+- Graceful shutdown with Ctrl+C.
+Requirements
+- Windows 10 or 11 (the script uses Windows-specific screen APIs).
+- Python 3
+- pynput library
+Installation
+1. Download or clone this repository using GitHub's Code menu.
+2. Open Command Prompt or PowerShell in the project folder.
+3. Install the dependency:
+python -m pip install pynput
+Usage
+Run the script:
+python mouse_mover.py
+Mouse movement only
+python mouse_mover.py --no-alt-tab
+Custom movement intervals
+python mouse_mover.py --min-delay 10 --max-delay 30 --no-alt-tab
+Custom startup delay
+python mouse_mover.py --start-delay 10
+View all available options
+python mouse_mover.py --help
+Controls
+Action	Control
+Pause	Scroll or click the mouse wheel
+Resume	Click the mouse wheel
+Stop	Focus the terminal and press Ctrl+C
 
-## Run on Windows
 
-Install Python 3.10 or later. Extract the latest ZIP together into one folder,
-open the folder in VS Code, and run these commands from its terminal:
+Command-line arguments
+Argument	Default	Description
+--min-delay	3	Minimum wait between actions, in seconds
+--max-delay	10	Maximum wait between actions, in seconds
+--min-tabs	1	Minimum number of Tab presses
+--max-tabs	5	Maximum number of Tab presses
+--no-alt-tab	Off	Disable application switching
+--start-delay	3	Startup delay, in seconds
+--margin	60	Requested distance from screen edges, in pixels
 
-```powershell
-py -3 -m pip install -r requirements.txt
-py -3 apne_aap.py --minutes 3 --teams-seconds 20
-```
 
-The cycle starts immediately. It brings Teams forward, waits 20 seconds,
-scrolls the browser sample, jumps to a few lines in `app_cycle.py` in VS Code,
-and goes back to the browser. It repeats until the timer expires. Press
-**Ctrl+Alt+F12** from any app to stop. Keep Windows unlocked.
-
-- **Teams:** ApneAap uses an existing desktop window or opens Teams from the
-  Start menu. If Teams is unavailable there, it opens Teams on the web in a separate Chrome or Edge window when available. You may
-  need to sign in manually. Leave the Teams tab selected so its window can be
-  found when the cycle comes back to it.
-- **Browser:** The cycle looks for the local demo tab in Chrome, Edge, Firefox,
-  Brave, Opera, Vivaldi, or Arc. If you switch away from that tab, ApneAap may
-  reopen the demo page.
-- **VS Code:** The cycle opens the file through the installed VS Code executable.
-  If VS Code is installed in a custom location, open `app_cycle.py` in VS Code
-  first or add the folder containing `Code.exe` to PATH.
-
-Omit `--teams-seconds` to use the default 120-second Teams wait. For optional
-chat selection, add `--teams-chat "Exact Chat Name"` and keep the chat list
-visible. Teams must expose a unique selectable chat with that name. Opening a
-chat may mark its unread messages as read.
-
-The original practice window is available with `py -3 apne_aap.py --practice`.
-The `py -3 app_cycle.py` command also runs the app cycle.
+Delay ranges must satisfy 0 < min-delay <= max-delay, and Tab ranges must satisfy 1 <= min-tabs <= max-tabs.
+How it works
+The script detects the primary Windows display dimensions, waits for a random interval, then moves the cursor to a randomly selected position using a curved, eased path. Unless disabled, it subsequently performs a randomized Alt+Tab sequence. A mouse listener handles pause and resume controls.
+Project structure
+.
+├── mouse_mover.py
+└── README.md
+Troubleshooting
+If python is not recognized on Windows, try the Python launcher:
+py -m pip install pynput
+py mouse_mover.py
+If the script reports that pynput is missing, install it using the same Python interpreter used to run the script.
+Responsible use
+Run this utility only on computers where you have permission to automate input. Automatic mouse movements and application switching may interrupt your work. Save important files before starting and follow applicable workplace and device policies. This utility is not a substitute for genuine user activity.
+Contributing
+Suggestions, bug reports and pull requests are welcome.
